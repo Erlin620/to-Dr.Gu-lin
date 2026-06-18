@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To My Dearest Dr.Gu - Evolution of Love</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #01120a; font-family: 'Playfair Display', "Microsoft YaHei", serif; }
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 5vh 0 10vh 0; }
+        
+        #toggle-btn {
+            pointer-events: auto; background: linear-gradient(135deg, #013220, #044a2f, #013220); background-size: 200% 200%;
+            color: #00ff80; border: 1px solid #00ff80; text-transform: uppercase; letter-spacing: 0.15em;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); animation: gradientMove 3s ease infinite;
+        }
+        #toggle-btn:hover { color: #fff; transform: translateY(-5px) scale(1.05); box-shadow: 0 10px 30px rgba(0, 255, 128, 0.4), inset 0 0 15px rgba(0,255,128,0.2); border-color: #fff; }
+        #toggle-btn:active { transform: translateY(2px) scale(0.98); }
+
+        #unlock-btn {
+            pointer-events: auto; position: absolute; bottom: 3vh; right: 5vw;
+            color: rgba(0, 255, 128, 0.6); font-family: monospace; letter-spacing: 0.1em;
+            font-size: 0.8rem; transition: all 0.3s ease; cursor: pointer; z-index: 20;
+        }
+        #unlock-btn:hover { color: #00ff80; text-shadow: 0 0 10px #00ff80; }
+
+        input#cosmic-code {
+            background: transparent; border: none; border-bottom: 2px solid #00ff80; color: #00ff80; text-align: center;
+            font-size: 2rem; letter-spacing: 0.3em; outline: none; width: 250px; font-family: monospace;
+            text-shadow: 0 0 10px rgba(0,255,128,0.5); transition: border-color 0.3s;
+        }
+        input#cosmic-code:focus { border-bottom-color: #D4AF37; color: #D4AF37; }
+
+        #love-letter {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -40%) scale(0.8);
+            opacity: 0; pointer-events: none; transition: all 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 20; background: rgba(1, 18, 10, 0.85); backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 128, 0.5); box-shadow: 0 0 50px rgba(0, 255, 128, 0.3), inset 0 0 20px rgba(0, 255, 128, 0.1);
+            color: #fff; text-align: center; padding: 3rem 4rem; border-radius: 15px; width: 90%; max-width: 600px;
+        }
+        .letter-show { transform: translate(-50%, -50%) scale(1) !important; opacity: 1 !important; pointer-events: auto !important; }
+
+        #close-letter-btn { position: absolute; top: 15px; right: 25px; font-size: 2rem; color: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.3s; background: none; border: none; }
+        #close-letter-btn:hover { color: #00ff80; transform: scale(1.1); }
+
+        #simple-next-btn {
+            position: absolute; bottom: 8vh; left: 50%; transform: translateX(-50%);
+            opacity: 0; pointer-events: none; transition: all 1.2s ease; z-index: 15;
+            background: none; border: none; color: rgba(255, 255, 255, 0.6);
+            font-size: 1.2rem; letter-spacing: 0.4em; font-family: 'Playfair Display', sans-serif;
+            text-transform: uppercase; cursor: pointer; text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+        #simple-next-btn:hover { color: #fff; text-shadow: 0 0 20px #fff; transform: translateX(-50%) scale(1.05); }
+        .show-btn { opacity: 1 !important; pointer-events: auto !important; }
+
+        @keyframes gradientMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    </style>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <div class="w-full text-center drop-shadow-2xl transition-opacity duration-1000" id="main-title">
+            <h1 class="text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-[#FFF5C3] to-[#D4AF37] tracking-[0.15em] drop-shadow-[0_0_20px_rgba(212,175,55,0.4)]">
+                TO MY DEAREST DR.GU
+            </h1>
+            <p class="text-[#00ff80] mt-4 tracking-[0.3em] uppercase text-xs md:text-sm font-sans font-light drop-shadow-[0_0_10px_rgba(0,255,128,0.8)]" id="subtitle">
+                Evolving in the Universe of Love
+            </p>
+        </div>
+        <div class="w-full text-center" id="btn-container">
+            <button id="toggle-btn" class="px-10 py-4 font-bold text-sm md:text-lg rounded-none cursor-pointer font-sans backdrop-blur-sm bg-opacity-80">
+                相变聚合: 生命之树 (Tree of Life)
+            </button>
+        </div>
+    </div>
+
+    <div id="unlock-btn">[ 🔑 频率解锁 ]</div>
+
+    <div id="code-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md transition-opacity">
+        <div class="text-center">
+            <p class="text-[#00ff80] mb-6 font-mono tracking-widest text-sm opacity-80 uppercase">Please enter the universal resonance code</p>
+            <input type="tel" id="cosmic-code" maxlength="7" autocomplete="off" placeholder="_______">
+            <p id="code-error" class="text-red-500 mt-4 font-mono text-xs hidden tracking-widest">Sequence Mismatch...</p>
+        </div>
+    </div>
+
+    <div id="love-letter">
+        <button id="close-letter-btn">&times;</button>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-[#D4AF37] mb-2 tracking-widest font-serif">Editorial Decision</h2>
+        <div class="text-[#00ff80] text-xl md:text-2xl font-bold mb-6 tracking-widest font-sans">
+            [ DIRECT ACCEPT ]
+        </div>
+        <div class="text-left text-sm md:text-base font-sans font-light leading-relaxed text-gray-200">
+            <p class="mb-4"><strong>Dear Dr. Gu,</strong></p>
+            <p class="mb-4">We are pleased to inform you that your lifetime project titled <span class="text-[#D4AF37] font-bold">"Our Love & Future"</span> has been carefully evaluated by Reviewer #1 (Me).</p>
+            <p class="mb-2">Reviewer's comment: <br><i class="text-[#00ff80]">"Perfect methodology, infinite correlation, and absolute resonance. No revisions required."</i></p>
+            
+            <!-- 🌟 终极情话专属高亮排版 -->
+            <div class="my-6 py-4 border-y border-[#00ff80]/30 text-center">
+                <p class="text-[#D4AF37] text-lg md:text-xl font-bold tracking-[0.2em] mb-2 font-serif" style="text-shadow: 0 0 10px rgba(212,175,55,0.5);">愿你的科研永远繁荣，</p>
+                <p class="text-[#D4AF37] text-lg md:text-xl font-bold tracking-[0.2em] font-serif" style="text-shadow: 0 0 10px rgba(212,175,55,0.5);">而我的爱永远是你的宇宙常数。</p>
+            </div>
+
+            <p class="text-right italic mb-8">Yours eternally,<br><span class="text-[#D4AF37] font-bold">Your Only Observer</span></p>
+        </div>
+        <button id="accept-letter-btn" class="px-8 py-3 border border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-black font-bold uppercase tracking-widest text-sm transition-all rounded-sm">
+            Explore Forward ➔
+        </button>
+    </div>
+
+    <button id="simple-next-btn">EXPLORE ➔</button>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        let appState = 'CHAOS'; 
+
+        const IMG1_URL = "https://i.postimg.cc/7Yf1xr1y/Screenshot-2026-05-28-13-26-38-636-com-tencent-mm-edit.jpg";
+        const IMG2_URL = "https://i.postimg.cc/pLWcvLV5/mmexport1779949092211.jpg";
+        const IMG3_URL = "https://i.postimg.cc/nL5rF7TB/IMG-3397.png"; 
+        const IMG4_URL = "https://i.postimg.cc/TP2Nd5hT/IMG-3396.jpg"; 
+        const IMG5_URL = "https://i.postimg.cc/VLwypwxs/D207A6A1-5B3F-4779-9619-545F6C6EB84E.png"; 
+        
+        let isDataLoaded = false;
+        let targetsImg1 = []; let targetsImg2 = []; 
+        let targetsImg3 = []; let targetsImg4 = []; let targetsImg5 = []; 
+        
+        const IMAGE_Z_OFFSET = 12.0; 
+
+        function extractParticles(img, maxDim, scaleFactor, offsetY, mode) {
+            const cvs = document.createElement('canvas'); const ctx = cvs.getContext('2d');
+            const aspect = img.width / img.height;
+            cvs.width = aspect > 1 ? maxDim : maxDim * aspect; cvs.height = aspect > 1 ? maxDim / aspect : maxDim;
+            ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+            const imgData = ctx.getImageData(0, 0, cvs.width, cvs.height).data;
+            const w = cvs.width; const h = cvs.height;
+            
+            const getLum = (x, y) => {
+                if (x < 0 || x >= w || y < 0 || y >= h) return 255;
+                const i = (y * w + x) * 4; return 0.299 * imgData[i] + 0.587 * imgData[i+1] + 0.114 * imgData[i+2];
+            };
+
+            const targets = [];
+            const centerX = w / 2; const centerY = h / 2;
+            const maxRadius = Math.min(w, h) / 2;
+
+            for (let y = 2; y < h - 2; y++) {
+                for (let x = 2; x < w - 2; x++) {
+                    const i = (y * w + x) * 4;
+                    const r = imgData[i], g = imgData[i+1], b = imgData[i+2], alpha = imgData[i+3];
+                    let keep = false;
+
+                    if (mode === 'png_hands') {
+                        if (alpha > 40 && (r > 15 || g > 15 || b > 15)) {
+                            if (Math.random() > 0.2) keep = true; 
+                        }
+                    } else {
+                        if (alpha < 10) continue;
+                        const tl = getLum(x-1, y-1), tc = getLum(x, y-1), tr = getLum(x+1, y-1);
+                        const ml = getLum(x-1, y),                      mr = getLum(x+1, y);
+                        const bl = getLum(x-1, y+1), bc = getLum(x, y+1), br = getLum(x+1, y+1);
+                        const gx = -tl + tr - 2*ml + 2*mr - bl + br;
+                        const gy = -tl - 2*tc - tr + bl + 2*bc + br;
+                        const mag = Math.sqrt(gx*gx + gy*gy); 
+
+                        const distFromCenter = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2));
+                        const threshold = 35 + ((distFromCenter / maxRadius) * 40); 
+                        if (mag > threshold) keep = true;
+                    }
+
+                    if (keep) {
+                        const particleColor = new THREE.Color(r/255, g/255, b/255);
+                        if (mode === 'png_hands') {
+                            const hsl = {}; particleColor.getHSL(hsl);
+                            particleColor.setHSL(hsl.h, Math.min(1.0, hsl.s * 1.3), Math.max(0.4, hsl.l));
+                        }
+                        const zDepth = mode === 'png_hands' ? (Math.random()-0.5)*0.5 : (Math.random()-0.5)*0.2;
+                        targets.push({
+                            pos: new THREE.Vector3((x - centerX)*(scaleFactor/h), -(y - centerY)*(scaleFactor/h) + offsetY, zDepth + IMAGE_Z_OFFSET),
+                            col: particleColor
+                        });
+                    }
+                }
+            }
+            return targets;
+        }
+
+        const img1 = new Image(); img1.crossOrigin = "Anonymous"; const img2 = new Image(); img2.crossOrigin = "Anonymous";
+        const img3 = new Image(); img3.crossOrigin = "Anonymous"; const img4 = new Image(); img4.crossOrigin = "Anonymous";
+        const img5 = new Image(); img5.crossOrigin = "Anonymous";
+
+        Promise.all([
+            new Promise(res => { img1.onload = res; img1.src = IMG1_URL; }),
+            new Promise(res => { img2.onload = res; img2.src = IMG2_URL; }),
+            new Promise(res => { img3.onload = res; img3.src = IMG3_URL; }),
+            new Promise(res => { img4.onload = res; img4.src = IMG4_URL; }),
+            new Promise(res => { img5.onload = res; img5.src = IMG5_URL; })
+        ]).then(() => {
+            targetsImg1 = extractParticles(img1, 250, 18, 5, 'outline'); 
+            targetsImg2 = extractParticles(img2, 280, 18, 3, 'outline');
+            
+            targetsImg3 = extractParticles(img3, 300, 11, -3.5, 'png_hands'); 
+
+            // 生命之树
+            const trunkParticles = 2500;
+            const canopyParticles = 7000;
+            const Z_TREE = IMAGE_Z_OFFSET - 0.5;
+
+            // --- A. 生成更扎实坚固的树干 ---
+            for(let i = 0; i < trunkParticles; i++) {
+                const t = Math.random(); 
+                const ty = -3.5 + t * 16.5; // 从手心拔地而起
+                const angle = t * Math.PI * 7 + Math.random() * 2; 
+                const radius = (1 - t) * 2.5 + 0.3; // 底部极其粗壮
+                const tx = Math.cos(angle) * radius;
+                const tz = Z_TREE + Math.sin(angle) * radius;
+                targetsImg3.push({ 
+                    pos: new THREE.Vector3(tx, ty, tz), 
+                    col: new THREE.Color(0xD4AF37).lerp(new THREE.Color(0x8B4513), Math.random()) 
+                });
+            }
+
+            // --- B. 生成 5 个交叠的极其浓密的树冠簇 ---
+            for(let i = 0; i < canopyParticles; i++) {
+                const u = Math.random(); const v = Math.random();
+                const theta = u * 2 * Math.PI; const phi = Math.acos(2 * v - 1);
+                
+                const cluster = Math.random();
+                let cx = 0, cy = 11, cz = Z_TREE, rMax = 6;
+                
+                // 5大树冠层，营造遮天蔽日的实心感
+                if (cluster > 0.8) { cx = -5; cy = 9; rMax = 5.5; } 
+                else if (cluster > 0.6) { cx = 5; cy = 9; rMax = 5.5; } 
+                else if (cluster > 0.4) { cx = -3; cy = 14; rMax = 6.5; } 
+                else if (cluster > 0.2) { cx = 3; cy = 14; rMax = 6.5; } 
+                else { cx = 0; cy = 17.5; rMax = 9.0; } 
+                
+                const r = Math.cbrt(Math.random()) * rMax; 
+                const px = cx + r * Math.sin(phi) * Math.cos(theta);
+                const py = cy + r * Math.sin(phi) * Math.sin(theta);
+                const pz = cz + r * Math.cos(phi);
+                
+                const colOpts = [0x00FF00, 0x39FF14, 0x32CD32, 0x00FA9A, 0x7CFC00]; 
+                const color = new THREE.Color(colOpts[Math.floor(Math.random() * colOpts.length)]);
+                
+                if (r > rMax * 0.9) color.lerp(new THREE.Color(0xD4AF37), 0.5);
+
+                targetsImg3.push({ pos: new THREE.Vector3(px, py, pz), col: color });
+            }
+
+            targetsImg4 = extractParticles(img4, 280, 18, 2, 'outline');
+            targetsImg5 = extractParticles(img5, 280, 18, 2, 'outline'); // 去掉文字干扰，纯净照片轮廓
+
+            // 第一张图的文字
+            const textCvs = document.createElement('canvas'); const tCtx = textCvs.getContext('2d');
+            textCvs.width = 600; textCvs.height = 120; tCtx.fillStyle = 'black'; tCtx.fillRect(0,0,600,120);
+            tCtx.fillStyle = 'white'; tCtx.font = 'bold 70px "Microsoft YaHei", sans-serif';
+            tCtx.textAlign = 'center'; tCtx.textBaseline = 'middle'; tCtx.fillText("小林和小杰", 300, 60);
+            const tData = tCtx.getImageData(0,0,600,120).data; const tScale = 0.06; 
+            for(let y = 0; y < 120; y+=2) {
+                for(let x = 0; x < 600; x+=2) {
+                    if (tData[(y * 600 + x) * 4] > 100) { 
+                        targetsImg1.push({ pos: new THREE.Vector3((x - 300)*tScale, -(y - 60)*tScale - 6, (Math.random()-0.5)*0.1 + IMAGE_Z_OFFSET), col: new THREE.Color(1.0, 1.0, 1.0) });
+                    }
+                }
+            }
+
+            if(stardustData.length > 0) {
+                for(let i = 0; i < particleCount; i++) {
+                    if (targetsImg1.length > 0) { const t1 = targetsImg1[Math.floor(Math.random() * targetsImg1.length)]; stardustData[i].pos1 = t1.pos; stardustData[i].col1 = t1.col; }
+                    if (targetsImg2.length > 0) { const t2 = targetsImg2[Math.floor(Math.random() * targetsImg2.length)]; stardustData[i].pos2 = t2.pos; stardustData[i].col2 = t2.col; }
+                    if (targetsImg3.length > 0) { const t3 = targetsImg3[Math.floor(Math.random() * targetsImg3.length)]; stardustData[i].pos3 = t3.pos; stardustData[i].col3 = t3.col; }
+                    if (targetsImg4.length > 0) { const t4 = targetsImg4[Math.floor(Math.random() * targetsImg4.length)]; stardustData[i].pos4 = t4.pos; stardustData[i].col4 = t4.col; }
+                    if (targetsImg5.length > 0) { const t5 = targetsImg5[Math.floor(Math.random() * targetsImg5.length)]; stardustData[i].pos5 = t5.pos; stardustData[i].col5 = t5.col; }
+                }
+            }
+            isDataLoaded = true;
+        });
+
+        const BLESSINGS = [
+            "Nature", "波函数坍缩为你", "Science", "科研顺利", "PRL", "论文高中", "PRB", "同频共振",
+            "Nature", "量子纠缠", "Science", "实验一次过", "PRL", "学术有成", "PRB", "前程似锦",
+            "Direct Accept", "未来可期", "Nature", "答辩顺利", "Science", "数据完美拟合", "PRL", "万有引力",
+            "PRB", "同行认可", "Direct Accept", "无BUG运行", "Nature", "熵减的奇迹", "Science", "灵感爆发"
+        ];
+
+        const container = document.getElementById('canvas-container');
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2; 
+        container.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene(); scene.background = new THREE.Color(0x01120a); scene.fog = new THREE.FogExp2(0x01120a, 0.015); 
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000); camera.position.set(0, 4, 38); 
+        const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.05; controls.autoRotate = false; 
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+        const dirLight = new THREE.DirectionalLight(0xD4AF37, 1.0); dirLight.position.set(10, 20, 15); scene.add(dirLight);
+        const coreLight = new THREE.PointLight(0x00ff80, 2, 20); scene.add(coreLight);
+
+        const renderScene = new RenderPass(scene, camera);
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.75, 0.5, 0.85); 
+        const composer = new EffectComposer(renderer); composer.addPass(renderScene); composer.addPass(bloomPass);
+
+        function createTextSprite(text, isSpecial) {
+            const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+            canvas.width = 1024; canvas.height = 128;
+            ctx.font = 'bold 56px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = 8; ctx.strokeStyle = '#000000'; ctx.strokeText(text, 512, 64);
+            const gradient = ctx.createLinearGradient(0, 0, 0, 128);
+            if (isSpecial) { gradient.addColorStop(0, '#E0E0E0'); gradient.addColorStop(0.5, '#E5C800'); gradient.addColorStop(1, '#E59500'); } 
+            else if (Math.random() > 0.5) { gradient.addColorStop(0, '#E8DFB3'); gradient.addColorStop(1, '#C29F2F'); } 
+            else { gradient.addColorStop(0, '#E0E0E0'); gradient.addColorStop(1, '#8C9A91'); }
+            ctx.fillStyle = gradient; ctx.fillText(text, 512, 64);
+            const texture = new THREE.CanvasTexture(canvas);
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true }));
+            sprite.scale.set(7.5, 7.5 / 8, 1); return sprite;
+        }
+
+        const treeGroup = new THREE.Group(); scene.add(treeGroup); const spriteDataList = [];
+        
+        const wordCount = 280; const treeHeight = 22; const dnaHeight = 28; 
+        for (let i = 0; i < wordCount; i++) {
+            let text = BLESSINGS[i % BLESSINGS.length];
+            
+            let isTop = (i === 0); let isCore = (i % 15 === 0 && i !== 0);
+            let treePos;
+            if (isTop) treePos = new THREE.Vector3(0, treeHeight / 2 + 1.5, 0);
+            else if (isCore) treePos = new THREE.Vector3((Math.random() - 0.5)*1.5, (Math.random() - 0.5)*treeHeight, (Math.random() - 0.5)*1.5);
+            else {
+                const yT = (i / wordCount) * treeHeight - treeHeight / 2;
+                const radiusT = (1 - ((yT + treeHeight / 2) / treeHeight)) * 7.5 * (0.6 + 0.4 * Math.random()); 
+                const thetaT = i * 2.39996 + (Math.random() * 0.5); 
+                treePos = new THREE.Vector3(Math.cos(thetaT) * radiusT, yT, Math.sin(thetaT) * radiusT);
+            }
+
+            let isDnaCore = (i < 12); let dnaPos;
+            if (isDnaCore) { 
+                dnaPos = new THREE.Vector3((Math.random() - 0.5)*2, (Math.random() - 0.5)*dnaHeight, (Math.random() - 0.5)*2);
+            } else {
+                const index = i - 12; const half = (wordCount - 12) / 2;
+                const isStrandA = index < half; const localIndex = isStrandA ? index : (index - half);
+                const progress = localIndex / (half - 1);
+                const yD = progress * dnaHeight - dnaHeight / 2;
+                const thetaD = progress * 3.5 * Math.PI * 2 + (isStrandA ? 0 : Math.PI);
+                dnaPos = new THREE.Vector3(Math.cos(thetaD) * 7.5, yD, Math.sin(thetaD) * 7.5);
+            }
+
+            if (isTop || isCore || isDnaCore) text = "我永远爱你";
+            const sprite = createTextSprite(text, isTop || isCore || isDnaCore);
+
+            const rC = 15 + Math.random() * 40; const thetaC = Math.random() * Math.PI * 2; const phiC = Math.acos(2 * Math.random() - 1);
+            const chaosPos = new THREE.Vector3(rC * Math.sin(phiC) * Math.cos(thetaC), rC * Math.sin(phiC) * Math.sin(thetaC), rC * Math.cos(phiC));
+            
+            const tH = Math.random() * Math.PI * 2;
+            const xH = 16 * Math.pow(Math.sin(tH), 3); const yH = 13 * Math.cos(tH) - 5 * Math.cos(2*tH) - 2 * Math.cos(3*tH) - Math.cos(4*tH);
+            const fill = Math.cbrt(Math.random()); 
+            const heartPos = new THREE.Vector3((xH * 0.7) * fill, (yH * 0.7) * fill + 3, ((Math.random()-0.5)*18 * 0.7) * fill);
+
+            sprite.position.copy(chaosPos); treeGroup.add(sprite); spriteDataList.push({ sprite, treePos, dnaPos, chaosPos, heartPos });
+        }
+
+        const particleCount = 15000; 
+        const particleGeo = new THREE.BufferGeometry(); const particlePos = new Float32Array(particleCount * 3); const particleCol = new Float32Array(particleCount * 3);
+        const stardustData = [];
+
+        for (let i = 0; i < particleCount; i++) {
+            const yT = (Math.random() - 0.5) * treeHeight;
+            const ringRadius = (1 - (yT + treeHeight/2)/treeHeight) * 8 + 1.5 + Math.random()*2; const thetaT = Math.random() * Math.PI * 2;
+            const treePos = new THREE.Vector3(Math.cos(thetaT)*ringRadius, yT, Math.sin(thetaT)*ringRadius);
+            const treeColor = new THREE.Color(0x00ff80);
+
+            let dnaPos; let dnaColor;
+            if (i < 6000) { 
+                const rungIndex = Math.floor(Math.random() * 60); const progress = rungIndex / 59;
+                const yD = progress * dnaHeight - dnaHeight / 2; const thetaD = progress * 3.5 * Math.PI * 2;
+                const Ax = Math.cos(thetaD) * 7.5; const Az = Math.sin(thetaD) * 7.5;
+                const Bx = Math.cos(thetaD + Math.PI) * 7.5; const Bz = Math.sin(thetaD + Math.PI) * 7.5;
+                const tRung = Math.random(); 
+                dnaPos = new THREE.Vector3(THREE.MathUtils.lerp(Ax, Bx, tRung), yD + (Math.random()-0.5)*0.3, THREE.MathUtils.lerp(Az, Bz, tRung));
+                dnaColor = new THREE.Color(0x00ff80).lerp(new THREE.Color(0xD4AF37), tRung);
+            } else {
+                const yD = (Math.random() - 0.5) * dnaHeight * 1.3; const rD = 7.5 + 1 + Math.random() * 8; const thetaD = Math.random() * Math.PI * 2;
+                dnaPos = new THREE.Vector3(Math.cos(thetaD)*rD, yD, Math.sin(thetaD)*rD);
+                dnaColor = Math.random() > 0.5 ? new THREE.Color(0x00ff80) : new THREE.Color(0x013220);
+            }
+
+            const chaosPos = new THREE.Vector3((Math.random()-0.5)*80, (Math.random()-0.5)*80, (Math.random()-0.5)*80);
+            const tH = Math.random() * Math.PI * 2;
+            const xH = 16 * Math.pow(Math.sin(tH), 3); const yH = 13 * Math.cos(tH) - 5 * Math.cos(2*tH) - 2 * Math.cos(3*tH) - Math.cos(4*tH);
+            const fill = Math.cbrt(Math.random()); 
+            const heartPos = new THREE.Vector3((xH * 0.8) * fill, (yH * 0.8) * fill + 3, ((Math.random()-0.5)*18 * 0.8) * fill);
+            
+            particlePos[i*3] = chaosPos.x; particlePos[i*3+1] = chaosPos.y; particlePos[i*3+2] = chaosPos.z;
+            particleCol[i*3] = treeColor.r; particleCol[i*3+1] = treeColor.g; particleCol[i*3+2] = treeColor.b;
+
+            stardustData.push({ 
+                current: chaosPos.clone(), treePos, treeColor, dnaPos, dnaColor, chaos: chaosPos, heart: heartPos, 
+                pos1: null, col1: null, pos2: null, col2: null, pos3: null, col3: null, pos4: null, col4: null, pos5: null, col5: null,
+                currentColor: treeColor.clone(), heartColor: new THREE.Color(Math.random() > 0.5 ? 0xff0055 : 0xff3366),
+                speed: 0.5 + Math.random(), angle: thetaT 
+            });
+        }
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3)); particleGeo.setAttribute('color', new THREE.BufferAttribute(particleCol, 3)); 
+        
+        const pCanvas = document.createElement('canvas'); pCanvas.width = 32; pCanvas.height = 32; const pCtx = pCanvas.getContext('2d');
+        const pGrad = pCtx.createRadialGradient(16, 16, 0, 16, 16, 16); pGrad.addColorStop(0, 'rgba(255, 255, 255, 1)'); pGrad.addColorStop(0.2, 'rgba(255, 255, 255, 0.8)'); pGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        pCtx.fillStyle = pGrad; pCtx.fillRect(0, 0, 32, 32); const pTex = new THREE.CanvasTexture(pCanvas);
+        const particleMat = new THREE.PointsMaterial({ size: 0.25, map: pTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, vertexColors: true });
+        const particles = new THREE.Points(particleGeo, particleMat); treeGroup.add(particles);
+
+        const meteorGroup = new THREE.Group(); scene.add(meteorGroup); const meteors = [];
+        const mCanvas = document.createElement('canvas'); mCanvas.width = 16; mCanvas.height = 128;
+        const mCtx = mCanvas.getContext('2d'); const mGrad = mCtx.createLinearGradient(0, 0, 0, 128);
+        mGrad.addColorStop(0, 'rgba(255, 255, 255, 1)'); mGrad.addColorStop(1, 'rgba(255, 255, 255, 0)'); mCtx.fillStyle = mGrad; mCtx.fillRect(0, 0, 16, 128); const mTex = new THREE.CanvasTexture(mCanvas);
+        const mMatTemplate = new THREE.MeshBasicMaterial({ map: mTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        const mGeo = new THREE.PlaneGeometry(0.3, 15); mGeo.translate(0, 7.5, 0); 
+        for (let i = 0; i < 15; i++) { const mesh = new THREE.Mesh(mGeo, mMatTemplate.clone()); resetMeteor(mesh); meteorGroup.add(mesh); meteors.push(mesh); }
+        function resetMeteor(m) {
+            m.position.set((Math.random() - 0.5) * 150, 40 + Math.random() * 40, (Math.random() - 0.5) * 80);
+            m.userData.vel = new THREE.Vector3(-1 - Math.random(), -1.5 - Math.random()*1.5, 0); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), m.userData.vel.clone().normalize());
+            m.material.color.setHex(Math.random() > 0.4 ? 0x00ff80 : 0xD4AF37); m.visible = Math.random() > 0.5; 
+        }
+
+        const btn = document.getElementById('toggle-btn'); const unlockBtn = document.getElementById('unlock-btn');
+        const codeModal = document.getElementById('code-modal'); const codeInput = document.getElementById('cosmic-code');
+        const codeError = document.getElementById('code-error'); const closeBtn = document.getElementById('close-letter-btn');
+        const acceptBtn = document.getElementById('accept-letter-btn'); const loveLetter = document.getElementById('love-letter');
+        const nextBtn = document.getElementById('simple-next-btn'); const subtitle = document.getElementById('subtitle');
+
+        let imageStep = 0; 
+        const hideLetter = () => { loveLetter.classList.remove('letter-show'); setTimeout(() => { nextBtn.classList.add('show-btn'); }, 1500); };
+        closeBtn.addEventListener('click', hideLetter); acceptBtn.addEventListener('click', hideLetter);
+
+        btn.addEventListener('click', () => {
+            if(appState === 'HEART' || appState.includes('IMAGE')) return;
+            
+            if (appState === 'CHAOS') {
+                appState = 'TREE'; btn.innerText = '基因重组: 双螺旋 (Double Helix) ➔'; subtitle.innerText = 'Growing in the Universe of Love';
+            } else if (appState === 'TREE') {
+                appState = 'DNA'; btn.innerText = '量子涨落: 回归星海 (Quantum Chaos) ↺'; subtitle.innerText = 'Encoded in the Double Helix';
+            } else if (appState === 'DNA') {
+                appState = 'CHAOS'; btn.innerText = '相变聚合: 生命之树 (Tree of Life) ➔'; subtitle.innerText = 'Resonating in the Universe of Love';
+            }
+            btn.style.transform = "scale(0.9)"; setTimeout(() => btn.style.transform = "scale(1)", 150);
+        });
+
+        unlockBtn.addEventListener('click', () => {
+            if(appState === 'HEART' || appState.includes('IMAGE')) return;
+            codeModal.classList.remove('hidden'); codeInput.value = ''; codeError.classList.add('hidden'); setTimeout(() => codeInput.focus(), 100); 
+        });
+        codeModal.addEventListener('click', (e) => { if (e.target === codeModal) codeModal.classList.add('hidden'); });
+
+        codeInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            if (val.length === 7) {
+                if (val === '5201314') { codeModal.classList.add('hidden'); triggerEasterEgg(); } 
+                else { codeError.classList.remove('hidden'); setTimeout(() => { codeInput.value = ''; codeError.classList.add('hidden'); }, 1000); }
+            }
+        });
+        let keyHistory = ''; window.addEventListener('keydown', (e) => {
+            if(appState === 'HEART' || appState.includes('IMAGE') || !codeModal.classList.contains('hidden')) return; 
+            keyHistory += e.key; if (keyHistory.length > 7) keyHistory = keyHistory.slice(-7);
+            if (keyHistory === '5201314') triggerEasterEgg();
+        });
+
+        function triggerEasterEgg() {
+            appState = 'HEART';
+            document.getElementById('btn-container').style.opacity = '0'; document.getElementById('btn-container').style.pointerEvents = 'none';
+            document.getElementById('main-title').style.opacity = '0'; unlockBtn.style.display = 'none';
+            setTimeout(() => { loveLetter.classList.add('letter-show'); }, 6000);
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if(!isDataLoaded) { nextBtn.innerText = "DECODING..."; return; }
+            if (imageStep === 0) {
+                appState = 'IMAGE1'; imageStep = 1; nextBtn.classList.remove('show-btn');
+                setTimeout(() => { nextBtn.innerText = "EXPLORE ➔"; nextBtn.classList.add('show-btn'); }, 2500);
+            } else if (imageStep === 1) {
+                appState = 'IMAGE2'; imageStep = 2; nextBtn.classList.remove('show-btn');
+                setTimeout(() => { nextBtn.innerText = "EXPLORE ➔"; nextBtn.classList.add('show-btn'); }, 2500);
+            } else if (imageStep === 2) {
+                appState = 'IMAGE3'; imageStep = 3; nextBtn.classList.remove('show-btn');
+                setTimeout(() => { nextBtn.innerText = "EXPLORE ➔"; nextBtn.classList.add('show-btn'); }, 2500);
+            } else if (imageStep === 3) {
+                appState = 'IMAGE4'; imageStep = 4; nextBtn.classList.remove('show-btn');
+                setTimeout(() => { nextBtn.innerText = "EXPLORE ➔"; nextBtn.classList.add('show-btn'); }, 2500);
+            } else if (imageStep === 4) {
+                appState = 'IMAGE5'; imageStep = 5; nextBtn.classList.remove('show-btn');
+                setTimeout(() => { nextBtn.innerText = "REPLAY ↺"; nextBtn.classList.add('show-btn'); }, 2500);
+            } else if (imageStep === 5) {
+                nextBtn.classList.remove('show-btn'); document.body.style.transition = "opacity 1s"; document.body.style.opacity = 0;
+                setTimeout(() => { location.reload(); }, 1000);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight); composer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock(); const posAttr = particleGeo.attributes.position; const colAttr = particleGeo.attributes.color;
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = Math.min(clock.getDelta(), 0.1); const time = clock.getElapsedTime();
+            controls.update();
+
+            if (appState.includes('IMAGE')) {
+                const targetRotY = Math.round(treeGroup.rotation.y / (Math.PI * 2)) * Math.PI * 2;
+                treeGroup.rotation.y = THREE.MathUtils.lerp(treeGroup.rotation.y, targetRotY, 2.0 * delta);
+                treeGroup.rotation.x = THREE.MathUtils.lerp(treeGroup.rotation.x, 0, 2.0 * delta);
+                treeGroup.scale.lerp(new THREE.Vector3(1.1, 1.1, 1.1), 0.05); coreLight.intensity = 1; 
+            } else if (appState === 'HEART') {
+                treeGroup.rotation.y += 0.5 * delta; treeGroup.scale.lerp(new THREE.Vector3(1.1, 1.1, 1.1), 0.1); coreLight.intensity = 3; coreLight.color.setHex(0xff0055); 
+            } else {
+                treeGroup.rotation.y += (appState === 'CHAOS' ? 0.05 : 0.3) * delta; treeGroup.scale.lerp(new THREE.Vector3(1, 1, 1), 0.1);
+                coreLight.position.y = Math.sin(time) * 5; coreLight.intensity = (appState === 'CHAOS') ? 0 : 3; coreLight.color.setHex(appState === 'DNA' ? 0xD4AF37 : 0x00ff80);
+            }
+
+            meteors.forEach(m => {
+                if(m.visible) { m.position.addScaledVector(m.userData.vel, delta * 50); if (m.position.y < -30) resetMeteor(m); } 
+                else { if(Math.random() < 0.005) m.visible = true; }
+            });
+
+            spriteDataList.forEach(data => {
+                let target;
+                if (appState === 'TREE') target = data.treePos; else if (appState === 'DNA') target = data.dnaPos; else if (appState === 'HEART') target = data.heartPos; else target = data.chaosPos;
+                const targetOpacity = (appState.includes('IMAGE')) ? 0.0 : 1.0; 
+                data.sprite.position.lerp(target, 2.5 * delta); if (appState === 'CHAOS') data.sprite.position.y += Math.sin(time + data.chaosPos.x) * 0.02;
+                data.sprite.material.opacity = THREE.MathUtils.lerp(data.sprite.material.opacity, targetOpacity, 3.0 * delta);
+            });
+
+            for (let i = 0; i < particleCount; i++) {
+                const p = stardustData[i]; let targetColor = p.treeColor;
+
+                if (appState === 'TREE') {
+                    p.angle += p.speed * delta; const r = Math.sqrt(p.treePos.x*p.treePos.x + p.treePos.z*p.treePos.z);
+                    p.current.lerp(new THREE.Vector3(Math.cos(p.angle) * r, p.treePos.y, Math.sin(p.angle) * r), 2 * delta); targetColor = p.treeColor;
+                } else if (appState === 'DNA') { p.current.lerp(p.dnaPos, 2.5 * delta); targetColor = p.dnaColor;
+                } else if (appState === 'HEART') { p.current.lerp(p.heart, 3.0 * delta); targetColor = p.heartColor;
+                } else if (appState === 'IMAGE1') {
+                    const targetPos = p.pos1 ? p.pos1 : p.chaos; p.current.lerp(targetPos, 2.0 * delta); targetColor = p.col1 ? p.col1 : p.treeColor; if(p.pos1) p.current.z += Math.sin(time * 2 + p.current.x) * 0.005;
+                } else if (appState === 'IMAGE2') {
+                    const targetPos = p.pos2 ? p.pos2 : p.chaos; p.current.lerp(targetPos, 2.0 * delta); targetColor = p.col2 ? p.col2 : p.treeColor; if(p.pos2) p.current.z += Math.sin(time * 2 + p.current.x) * 0.005;
+                } else if (appState === 'IMAGE3') {
+                    const targetPos = p.pos3 ? p.pos3 : p.chaos; p.current.lerp(targetPos, 2.0 * delta); targetColor = p.col3 ? p.col3 : p.treeColor; if(p.pos3) p.current.z += Math.sin(time * 2 + p.current.x) * 0.005;
+                } else if (appState === 'IMAGE4') {
+                    const targetPos = p.pos4 ? p.pos4 : p.chaos; p.current.lerp(targetPos, 2.0 * delta); targetColor = p.col4 ? p.col4 : p.treeColor; if(p.pos4) p.current.z += Math.sin(time * 2 + p.current.x) * 0.005;
+                } else if (appState === 'IMAGE5') {
+                    const targetPos = p.pos5 ? p.pos5 : p.chaos; p.current.lerp(targetPos, 2.0 * delta); targetColor = p.col5 ? p.col5 : p.treeColor; if(p.pos5) p.current.z += Math.sin(time * 2 + p.current.x) * 0.005;
+                } else {
+                    p.current.lerp(p.chaos, 1.5 * delta); p.current.y += Math.sin(time*p.speed + p.chaos.x) * 0.03; targetColor = p.treeColor;
+                }
+                posAttr.setXYZ(i, p.current.x, p.current.y, p.current.z);
+                p.currentColor.lerp(targetColor, 3.0 * delta); colAttr.setXYZ(i, p.currentColor.r, p.currentColor.g, p.currentColor.b);
+            }
+            posAttr.needsUpdate = true; colAttr.needsUpdate = true; composer.render();
+        }
+        animate();
+    </script>
+</body>
+</html>
